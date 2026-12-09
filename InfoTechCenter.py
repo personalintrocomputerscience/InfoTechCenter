@@ -3,13 +3,13 @@ import tkinter as tk
 from datetime import datetime
 
 # ============================================================
-# DRIVE OS - WELCOME
-# VERSION 2.0.2
-# Standalone Welcome module. Does not modify other modules.
+# DRIVE OS
+# VERSION 2.0.3
+# Startup: DRIVE SAFE -> WELCOME
 # ============================================================
 
 APP_NAME = "DRIVE OS"
-WELCOME_VERSION = "2.0.2"
+WELCOME_VERSION = "2.0.3"
 
 BG = "#090D14"
 PANEL = "#111A27"
@@ -19,6 +19,123 @@ WHITE = "#F2F5FA"
 GRAY = "#8492A6"
 GREEN = "#42DCA0"
 
+
+# ============================================================
+# DRIVE SAFE SCREEN
+# ============================================================
+
+class DriveSafeScreen(tk.Frame):
+    """Safety reminder displayed before the Welcome screen."""
+
+    def __init__(self, parent, on_continue=None):
+        super().__init__(parent, bg=BG)
+
+        self.on_continue = on_continue
+
+        content = tk.Frame(self, bg=BG)
+        content.pack(
+            expand=True,
+            fill="both",
+            padx=25,
+            pady=25
+        )
+
+        tk.Label(
+            content,
+            text=APP_NAME,
+            font=("Arial", 15, "bold"),
+            fg=BLUE,
+            bg=BG
+        ).pack(pady=(10, 35))
+
+        tk.Label(
+            content,
+            text="DRIVE SAFE",
+            font=("Arial", 38, "bold"),
+            fg=WHITE,
+            bg=BG
+        ).pack(pady=8)
+
+        tk.Label(
+            content,
+            text="YOUR JOURNEY STARTS HERE",
+            font=("Arial", 13, "bold"),
+            fg=BLUE,
+            bg=BG
+        ).pack(pady=(0, 35))
+
+        # Safety reminder panel
+        panel = tk.Frame(
+            content,
+            bg=PANEL,
+            padx=35,
+            pady=30
+        )
+        panel.pack(fill="x", padx=20)
+
+        tk.Label(
+            panel,
+            text="PLEASE WEAR YOUR SEATBELT",
+            font=("Arial", 21, "bold"),
+            fg=GREEN,
+            bg=PANEL,
+            wraplength=600,
+            justify="center"
+        ).pack(pady=(5, 18))
+
+        tk.Label(
+            panel,
+            text="Buckle up before every journey.",
+            font=("Arial", 14, "bold"),
+            fg=WHITE,
+            bg=PANEL
+        ).pack(pady=5)
+
+        tk.Label(
+            panel,
+            text=(
+                "Stay alert, follow road rules, and make sure "
+                "all passengers are safely secured."
+            ),
+            font=("Arial", 11),
+            fg=GRAY,
+            bg=PANEL,
+            wraplength=550,
+            justify="center"
+        ).pack(pady=(5, 15))
+
+        tk.Label(
+            content,
+            text="DRIVE SAFELY. ARRIVE SAFELY.",
+            font=("Arial", 12, "bold"),
+            fg=BLUE,
+            bg=BG
+        ).pack(pady=30)
+
+        tk.Button(
+            content,
+            text="CONTINUE TO DRIVE OS",
+            command=self.continue_to_app,
+            font=("Arial", 12, "bold"),
+            fg=BG,
+            bg=BLUE,
+            activebackground=GREEN,
+            activeforeground=BG,
+            relief="flat",
+            bd=0,
+            padx=30,
+            pady=14,
+            cursor="hand2"
+        ).pack(pady=10)
+
+    def continue_to_app(self):
+        if self.on_continue:
+            self.on_continue()
+
+
+# ============================================================
+# WELCOME MODULE
+# ============================================================
 
 class WelcomeModule(tk.Frame):
     """Responsive Welcome screen for DRIVE OS."""
@@ -54,7 +171,12 @@ class WelcomeModule(tk.Frame):
         self._build_interface()
 
         self._top = self.winfo_toplevel()
-        self._top.bind("<Configure>", self._on_configure, add="+")
+        self._top.bind(
+            "<Configure>",
+            self._on_configure,
+            add="+"
+        )
+
         self.after(120, self.apply_responsive_layout)
         self._schedule_clock()
 
@@ -62,20 +184,43 @@ class WelcomeModule(tk.Frame):
     # Widget helpers and responsive registration
     # --------------------------------------------------------
 
-    def _label(self, parent, text, size=12, color=WHITE, bold=False):
+    def _label(
+        self,
+        parent,
+        text,
+        size=12,
+        color=WHITE,
+        bold=False
+    ):
         widget = tk.Label(
             parent,
             text=text,
-            font=("Arial", size, "bold" if bold else "normal"),
+            font=(
+                "Arial",
+                size,
+                "bold" if bold else "normal"
+            ),
             fg=color,
             bg=parent.cget("bg"),
             anchor="w"
         )
-        self._font_items.append((widget, size, bold))
+
+        self._font_items.append(
+            (widget, size, bold)
+        )
+
         return widget
 
-    def _button(self, parent, text, command, accent=False,
-                size=10, padx=16, pady=10):
+    def _button(
+        self,
+        parent,
+        text,
+        command,
+        accent=False,
+        size=10,
+        padx=16,
+        pady=10
+    ):
         widget = tk.Button(
             parent,
             text=text,
@@ -91,15 +236,36 @@ class WelcomeModule(tk.Frame):
             pady=pady,
             cursor="hand2"
         )
-        self._font_items.append((widget, size, True))
-        self._button_items.append((widget, padx, pady))
+
+        self._font_items.append(
+            (widget, size, True)
+        )
+
+        self._button_items.append(
+            (widget, padx, pady)
+        )
+
         return widget
 
-    def _register_pack_padding(self, widget, padx=0, pady=0):
-        self._pack_padding_items.append((widget, padx, pady))
+    def _register_pack_padding(
+        self,
+        widget,
+        padx=0,
+        pady=0
+    ):
+        self._pack_padding_items.append(
+            (widget, padx, pady)
+        )
 
-    def _register_frame_padding(self, widget, padx, pady):
-        self._frame_padding_items.append((widget, padx, pady))
+    def _register_frame_padding(
+        self,
+        widget,
+        padx,
+        pady
+    ):
+        self._frame_padding_items.append(
+            (widget, padx, pady)
+        )
 
     def _on_configure(self, event):
         if event.widget != self._top:
@@ -112,7 +278,8 @@ class WelcomeModule(tk.Frame):
                 pass
 
         self._resize_job = self.after(
-            90, self.apply_responsive_layout
+            90,
+            self.apply_responsive_layout
         )
 
     def apply_responsive_layout(self):
@@ -129,15 +296,24 @@ class WelcomeModule(tk.Frame):
             height / self.DESIGN_HEIGHT
         )
 
-        self.scale = max(0.62, min(1.45, raw_scale))
-        self.compact = height < 690 or width < 850
+        self.scale = max(
+            0.62,
+            min(1.45, raw_scale)
+        )
+
+        self.compact = (
+            height < 690 or width < 850
+        )
 
         for widget, base_size, bold in self._font_items:
             try:
                 widget.configure(
                     font=(
                         "Arial",
-                        max(8, round(base_size * self.scale)),
+                        max(
+                            8,
+                            round(base_size * self.scale)
+                        ),
                         "bold" if bold else "normal"
                     )
                 )
@@ -149,9 +325,16 @@ class WelcomeModule(tk.Frame):
                 factor = self.scale * (
                     0.82 if self.compact else 1.0
                 )
+
                 widget.configure(
-                    padx=max(7, round(base_x * factor)),
-                    pady=max(5, round(base_y * factor))
+                    padx=max(
+                        7,
+                        round(base_x * factor)
+                    ),
+                    pady=max(
+                        5,
+                        round(base_y * factor)
+                    )
                 )
             except tk.TclError:
                 pass
@@ -161,9 +344,16 @@ class WelcomeModule(tk.Frame):
                 factor = self.scale * (
                     0.82 if self.compact else 1.0
                 )
+
                 widget.configure(
-                    padx=max(8, round(base_x * factor)),
-                    pady=max(7, round(base_y * factor))
+                    padx=max(
+                        8,
+                        round(base_x * factor)
+                    ),
+                    pady=max(
+                        7,
+                        round(base_y * factor)
+                    )
                 )
             except tk.TclError:
                 pass
@@ -173,9 +363,16 @@ class WelcomeModule(tk.Frame):
                 factor = self.scale * (
                     0.70 if self.compact else 1.0
                 )
+
                 widget.pack_configure(
-                    padx=max(0, round(base_x * factor)),
-                    pady=max(0, round(base_y * factor))
+                    padx=max(
+                        0,
+                        round(base_x * factor)
+                    ),
+                    pady=max(
+                        0,
+                        round(base_y * factor)
+                    )
                 )
             except tk.TclError:
                 pass
@@ -185,7 +382,10 @@ class WelcomeModule(tk.Frame):
                 widget.configure(
                     font=(
                         "Arial",
-                        max(9, round(base_size * self.scale))
+                        max(
+                            9,
+                            round(base_size * self.scale)
+                        )
                     )
                 )
             except tk.TclError:
@@ -197,21 +397,28 @@ class WelcomeModule(tk.Frame):
             )
 
             self.clock_section.pack_configure(
-                padx=max(14, round(38 * self.scale)),
+                padx=max(
+                    14,
+                    round(38 * self.scale)
+                ),
                 pady=(clock_top, 0)
             )
 
             self.greeting.pack_configure(
                 pady=(
                     round(
-                        (12 if self.compact else 25) * self.scale
+                        (12 if self.compact else 25)
+                        * self.scale
                     ),
                     round(3 * self.scale)
                 )
             )
 
             self.date.pack_configure(
-                pady=max(1, round(3 * self.scale))
+                pady=max(
+                    1,
+                    round(3 * self.scale)
+                )
             )
 
             self.rider_title.pack_configure(
@@ -222,20 +429,33 @@ class WelcomeModule(tk.Frame):
             )
 
             self.rider_entry.pack_configure(
-                ipady=max(4, round(7 * self.scale)),
-                pady=max(2, round(3 * self.scale))
+                ipady=max(
+                    4,
+                    round(7 * self.scale)
+                ),
+                pady=max(
+                    2,
+                    round(3 * self.scale)
+                )
             )
 
             self.rider_controls.pack_configure(
-                pady=max(3, round(5 * self.scale))
+                pady=max(
+                    3,
+                    round(5 * self.scale)
+                )
             )
 
             self.footer.pack_configure(
-                padx=max(12, round(35 * self.scale)),
+                padx=max(
+                    12,
+                    round(35 * self.scale)
+                ),
                 pady=max(
                     5,
                     round(
-                        (7 if self.compact else 14) * self.scale
+                        (7 if self.compact else 14)
+                        * self.scale
                     )
                 )
             )
@@ -244,8 +464,14 @@ class WelcomeModule(tk.Frame):
             pass
 
         self.status_container.pack_configure(
-            padx=max(12, round(35 * self.scale)),
-            pady=(max(2, round(5 * self.scale)), 0)
+            padx=max(
+                12,
+                round(35 * self.scale)
+            ),
+            pady=(
+                max(2, round(5 * self.scale)),
+                0
+            )
         )
 
     # --------------------------------------------------------
@@ -255,12 +481,29 @@ class WelcomeModule(tk.Frame):
     def _build_interface(self):
 
         # Header
-        self.header = tk.Frame(self, bg=BG)
-        self.header.pack(fill="x", padx=30, pady=(14, 5))
-        self._register_pack_padding(self.header, 30, 14)
+        self.header = tk.Frame(
+            self,
+            bg=BG
+        )
+
+        self.header.pack(
+            fill="x",
+            padx=30,
+            pady=(14, 5)
+        )
+
+        self._register_pack_padding(
+            self.header,
+            30,
+            14
+        )
 
         self._label(
-            self.header, APP_NAME, 15, BLUE, True
+            self.header,
+            APP_NAME,
+            15,
+            BLUE,
+            True
         ).pack(side="left")
 
         self.connection_label = self._label(
@@ -269,26 +512,50 @@ class WelcomeModule(tk.Frame):
             10,
             GRAY
         )
-        self.connection_label.pack(side="right")
+
+        self.connection_label.pack(
+            side="right"
+        )
 
         # Clock and greeting
-        self.clock_section = tk.Frame(self, bg=BG)
-        self.clock_section.pack(
-            fill="x", padx=38, pady=(35, 0)
+        self.clock_section = tk.Frame(
+            self,
+            bg=BG
         )
+
+        self.clock_section.pack(
+            fill="x",
+            padx=38,
+            pady=(35, 0)
+        )
+
         self._register_pack_padding(
-            self.clock_section, 38, 35
+            self.clock_section,
+            38,
+            35
         )
 
         self.clock = self._label(
-            self.clock_section, "--:--", 44, WHITE, True
+            self.clock_section,
+            "--:--",
+            44,
+            WHITE,
+            True
         )
+
         self.clock.pack(anchor="w")
 
         self.date = self._label(
-            self.clock_section, "", 12, GRAY
+            self.clock_section,
+            "",
+            12,
+            GRAY
         )
-        self.date.pack(anchor="w", pady=4)
+
+        self.date.pack(
+            anchor="w",
+            pady=4
+        )
 
         self.greeting = self._label(
             self.clock_section,
@@ -297,7 +564,11 @@ class WelcomeModule(tk.Frame):
             WHITE,
             True
         )
-        self.greeting.pack(anchor="w", pady=(25, 3))
+
+        self.greeting.pack(
+            anchor="w",
+            pady=(25, 3)
+        )
 
         self.message = self._label(
             self.clock_section,
@@ -305,21 +576,33 @@ class WelcomeModule(tk.Frame):
             12,
             GRAY
         )
+
         self.message.pack(anchor="w")
 
         # Passenger panel
         self.rider_panel = tk.Frame(
-            self, bg=PANEL, padx=18, pady=15
+            self,
+            bg=PANEL,
+            padx=18,
+            pady=15
         )
+
         self.rider_panel.pack(
-            fill="x", padx=35, pady=16
+            fill="x",
+            padx=35,
+            pady=16
         )
 
         self._register_frame_padding(
-            self.rider_panel, 18, 15
+            self.rider_panel,
+            18,
+            15
         )
+
         self._register_pack_padding(
-            self.rider_panel, 35, 16
+            self.rider_panel,
+            35,
+            16
         )
 
         self._label(
@@ -337,7 +620,11 @@ class WelcomeModule(tk.Frame):
             WHITE,
             True
         )
-        self.rider_title.pack(anchor="w", pady=(10, 12))
+
+        self.rider_title.pack(
+            anchor="w",
+            pady=(10, 12)
+        )
 
         self.rider_entry = tk.Entry(
             self.rider_panel,
@@ -350,15 +637,26 @@ class WelcomeModule(tk.Frame):
         )
 
         self.rider_entry.pack(
-            fill="x", ipady=7, pady=3
+            fill="x",
+            ipady=7,
+            pady=3
         )
-        self._entry_items.append((self.rider_entry, 12))
+
+        self._entry_items.append(
+            (self.rider_entry, 12)
+        )
+
         self._set_placeholder()
 
         self.rider_controls = tk.Frame(
-            self.rider_panel, bg=PANEL
+            self.rider_panel,
+            bg=PANEL
         )
-        self.rider_controls.pack(fill="x", pady=5)
+
+        self.rider_controls.pack(
+            fill="x",
+            pady=5
+        )
 
         self.rider_count = self._label(
             self.rider_controls,
@@ -366,7 +664,10 @@ class WelcomeModule(tk.Frame):
             10,
             GRAY
         )
-        self.rider_count.pack(side="left")
+
+        self.rider_count.pack(
+            side="left"
+        )
 
         self._button(
             self.rider_controls,
@@ -375,20 +676,33 @@ class WelcomeModule(tk.Frame):
         ).pack(side="right")
 
         self.rider_list = tk.Frame(
-            self.rider_panel, bg=PANEL
+            self.rider_panel,
+            bg=PANEL
         )
-        self.rider_list.pack(fill="x")
+
+        self.rider_list.pack(
+            fill="x"
+        )
 
         # ----------------------------------------------------
         # STATUS CARDS
         # ----------------------------------------------------
 
-        self.status_container = tk.Frame(self, bg=BG)
-        self.status_container.pack(
-            fill="x", padx=35, pady=(5, 0)
+        self.status_container = tk.Frame(
+            self,
+            bg=BG
         )
+
+        self.status_container.pack(
+            fill="x",
+            padx=35,
+            pady=(5, 0)
+        )
+
         self._register_pack_padding(
-            self.status_container, 35, 5
+            self.status_container,
+            35,
+            5
         )
 
         # CAR TEMPERATURE
@@ -410,7 +724,7 @@ class WelcomeModule(tk.Frame):
             "No Signal"
         )
 
-        # BLUETOOTH - unchanged
+        # BLUETOOTH
         self.bluetooth = self._create_status_card(
             self.status_container,
             "BLUETOOTH",
@@ -419,7 +733,11 @@ class WelcomeModule(tk.Frame):
         )
 
         # Footer
-        self.footer = tk.Frame(self, bg=BG)
+        self.footer = tk.Frame(
+            self,
+            bg=BG
+        )
+
         self.footer.pack(
             side="bottom",
             fill="x",
@@ -428,13 +746,21 @@ class WelcomeModule(tk.Frame):
         )
 
         self._register_pack_padding(
-            self.footer, 35, 14
+            self.footer,
+            35,
+            14
         )
 
         self.notification = self._label(
-            self.footer, "", 10, BLUE
+            self.footer,
+            "",
+            10,
+            BLUE
         )
-        self.notification.pack(side="left")
+
+        self.notification.pack(
+            side="left"
+        )
 
         self._button(
             self.footer,
@@ -443,7 +769,10 @@ class WelcomeModule(tk.Frame):
             size=10,
             padx=14,
             pady=9
-        ).pack(side="left", padx=8)
+        ).pack(
+            side="left",
+            padx=8
+        )
 
         self._button(
             self.footer,
@@ -461,23 +790,42 @@ class WelcomeModule(tk.Frame):
 
     def _set_placeholder(self):
         self.placeholder = "Enter passenger name..."
-        self.rider_entry.insert(0, self.placeholder)
+
+        self.rider_entry.insert(
+            0,
+            self.placeholder
+        )
 
         def focus_in(_event):
             if self.rider_entry.get() == self.placeholder:
                 self.rider_entry.delete(0, "end")
-                self.rider_entry.configure(fg=WHITE)
+                self.rider_entry.configure(
+                    fg=WHITE
+                )
 
         def focus_out(_event):
             if not self.rider_entry.get().strip():
                 self.rider_entry.delete(0, "end")
-                self.rider_entry.insert(
-                    0, self.placeholder
-                )
-                self.rider_entry.configure(fg=GRAY)
 
-        self.rider_entry.bind("<FocusIn>", focus_in)
-        self.rider_entry.bind("<FocusOut>", focus_out)
+                self.rider_entry.insert(
+                    0,
+                    self.placeholder
+                )
+
+                self.rider_entry.configure(
+                    fg=GRAY
+                )
+
+        self.rider_entry.bind(
+            "<FocusIn>",
+            focus_in
+        )
+
+        self.rider_entry.bind(
+            "<FocusOut>",
+            focus_out
+        )
+
         self.rider_entry.bind(
             "<Return>",
             lambda _event: self.add_rider()
@@ -491,14 +839,22 @@ class WelcomeModule(tk.Frame):
             return
 
         if name.casefold() in [
-            r.casefold() for r in self.riders
+            rider.casefold()
+            for rider in self.riders
         ]:
             self.notify("Passenger already added")
             return
 
         self.riders.append(name)
-        self.rider_entry.delete(0, "end")
-        self.rider_entry.configure(fg=WHITE)
+
+        self.rider_entry.delete(
+            0,
+            "end"
+        )
+
+        self.rider_entry.configure(
+            fg=WHITE
+        )
 
         self.refresh_riders()
         self.notify(f"{name} added")
@@ -527,11 +883,21 @@ class WelcomeModule(tk.Frame):
         )
 
         for name in self.riders:
-            row = tk.Frame(self.rider_list, bg=PANEL)
-            row.pack(fill="x", pady=2)
+            row = tk.Frame(
+                self.rider_list,
+                bg=PANEL
+            )
+
+            row.pack(
+                fill="x",
+                pady=2
+            )
 
             self._label(
-                row, f"● {name}", 11, WHITE
+                row,
+                f"● {name}",
+                11,
+                WHITE
             ).pack(side="left")
 
             self._button(
@@ -548,7 +914,11 @@ class WelcomeModule(tk.Frame):
     # --------------------------------------------------------
 
     def _create_status_card(
-        self, parent, title, value, detail
+        self,
+        parent,
+        title,
+        value,
+        detail
     ):
         card = tk.Frame(
             parent,
@@ -564,21 +934,43 @@ class WelcomeModule(tk.Frame):
             padx=4
         )
 
-        self._register_frame_padding(card, 15, 13)
+        self._register_frame_padding(
+            card,
+            15,
+            13
+        )
 
         self._label(
-            card, title, 10, GRAY, True
+            card,
+            title,
+            10,
+            GRAY,
+            True
         ).pack(anchor="w")
 
         value_label = self._label(
-            card, value, 17, WHITE, True
+            card,
+            value,
+            17,
+            WHITE,
+            True
         )
-        value_label.pack(anchor="w", pady=(9, 3))
+
+        value_label.pack(
+            anchor="w",
+            pady=(9, 3)
+        )
 
         detail_label = self._label(
-            card, detail, 9, GRAY
+            card,
+            detail,
+            9,
+            GRAY
         )
-        detail_label.pack(anchor="w")
+
+        detail_label.pack(
+            anchor="w"
+        )
 
         return value_label, detail_label
 
@@ -589,7 +981,10 @@ class WelcomeModule(tk.Frame):
             "media": "radio"
         }
 
-        service = aliases.get(service, service)
+        service = aliases.get(
+            service,
+            service
+        )
 
         cards = {
             "car_temperature": self.car_temperature,
@@ -655,7 +1050,9 @@ class WelcomeModule(tk.Frame):
                 fg=WHITE
             )
 
-            detail_label.configure(text=detail)
+            detail_label.configure(
+                text=detail
+            )
 
         # Update header connection status.
         count = sum((
@@ -681,8 +1078,10 @@ class WelcomeModule(tk.Frame):
 
     def _schedule_clock(self):
         self._update_clock()
+
         self._clock_job = self.after(
-            1000, self._schedule_clock
+            1000,
+            self._schedule_clock
         )
 
     def _update_clock(self):
@@ -706,18 +1105,24 @@ class WelcomeModule(tk.Frame):
         else:
             greeting = "GOOD EVENING"
 
-        self.greeting.configure(text=greeting)
+        self.greeting.configure(
+            text=greeting
+        )
 
     # --------------------------------------------------------
     # Notifications, ambient mode, and continue callback
     # --------------------------------------------------------
 
     def notify(self, message):
-        self.notification.configure(text=message)
+        self.notification.configure(
+            text=message
+        )
 
         if self._notice_job is not None:
             try:
-                self.after_cancel(self._notice_job)
+                self.after_cancel(
+                    self._notice_job
+                )
             except tk.TclError:
                 pass
 
@@ -728,7 +1133,11 @@ class WelcomeModule(tk.Frame):
 
     def ambient_mode(self):
         window = tk.Toplevel(self)
-        window.title("DRIVE OS - AMBIENT")
+
+        window.title(
+            "DRIVE OS - AMBIENT"
+        )
+
         window.configure(bg=BG)
         window.attributes("-fullscreen", True)
 
@@ -739,6 +1148,7 @@ class WelcomeModule(tk.Frame):
             fg=BLUE,
             bg=BG
         )
+
         clock.pack(expand=True)
 
         date = tk.Label(
@@ -748,6 +1158,7 @@ class WelcomeModule(tk.Frame):
             fg=GRAY,
             bg=BG
         )
+
         date.pack(pady=18)
 
         def refresh():
@@ -764,7 +1175,10 @@ class WelcomeModule(tk.Frame):
                 text=now.strftime("%A, %B %d, %Y")
             )
 
-            window.after(1000, refresh)
+            window.after(
+                1000,
+                refresh
+            )
 
         window.bind(
             "<Escape>",
@@ -775,7 +1189,9 @@ class WelcomeModule(tk.Frame):
 
     def start_journey(self):
         if self.on_continue:
-            self.on_continue(self.riders.copy())
+            self.on_continue(
+                self.riders.copy()
+            )
         else:
             self.notify(
                 "Welcome aboard. Drive safely."
@@ -798,12 +1214,18 @@ class WelcomeModule(tk.Frame):
 
 
 # ============================================================
-# Standalone development preview
+# DRIVE OS STARTUP
+# DRIVE SAFE SCREEN -> WELCOME SCREEN
 # ============================================================
 
 if __name__ == "__main__":
+
     root = tk.Tk()
-    root.title(f"{APP_NAME} - WELCOME")
+
+    root.title(
+        f"{APP_NAME} - DRIVE OS"
+    )
+
     root.geometry("1100x750")
     root.minsize(600, 450)
     root.configure(bg=BG)
@@ -812,9 +1234,23 @@ if __name__ == "__main__":
         print("Journey started")
         print("Riders:", riders)
 
-    WelcomeModule(
+    def show_welcome():
+        safe_screen.destroy()
+
+        WelcomeModule(
+            root,
+            on_continue=journey_started
+        )
+
+    # Display the safety screen first.
+    safe_screen = DriveSafeScreen(
         root,
-        on_continue=journey_started
+        on_continue=show_welcome
+    )
+
+    safe_screen.pack(
+        fill="both",
+        expand=True
     )
 
     root.mainloop()
