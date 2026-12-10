@@ -2,6 +2,8 @@
 import tkinter as tk
 from datetime import datetime
 
+from home import HomeScreen
+
 # ============================================================
 # DRIVE OS
 # VERSION 2.0.3
@@ -1215,29 +1217,39 @@ class WelcomeModule(tk.Frame):
 
 # ============================================================
 # DRIVE OS STARTUP
-# DRIVE SAFE SCREEN -> WELCOME SCREEN
+# DRIVE SAFE SCREEN -> WELCOME SCREEN -> HOME SCREEN
 # ============================================================
 
 if __name__ == "__main__":
 
     root = tk.Tk()
 
-    root.title(
-        f"{APP_NAME} - DRIVE OS"
-    )
-
+    root.title(f"{APP_NAME} - DRIVE OS")
     root.geometry("1100x750")
     root.minsize(600, 450)
     root.configure(bg=BG)
 
+    welcome_screen = None
+
     def journey_started(riders):
+        """Replace Welcome with Home in the same Tkinter window."""
+        global welcome_screen
+
         print("Journey started")
         print("Riders:", riders)
 
+        if welcome_screen is not None and welcome_screen.winfo_exists():
+            welcome_screen.destroy()
+
+        # HomeScreen is imported from home.py and uses this same root.
+        HomeScreen(root)
+
     def show_welcome():
+        global welcome_screen
+
         safe_screen.destroy()
 
-        WelcomeModule(
+        welcome_screen = WelcomeModule(
             root,
             on_continue=journey_started
         )
